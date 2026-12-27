@@ -87,7 +87,7 @@ Do not infer cross-repository compatibility from independent green CI badges. A 
 
 ## 6. Artifact provenance and plugin trust
 
-Native Plugin ABI v3 modules execute in the host process with the host's operating-system privileges. ABI validation, checksums, and atomic registration do not sandbox native code or authenticate its publisher. *(Browser-side WASM/JS pipelines in `studio` run inside Web Worker sandboxes and follow Studio's separate frontend validation rules rather than native DSO trust semantics.)*
+Native Plugin ABI v3 modules execute in the host process with the host's operating-system privileges. ABI validation, checksums, and atomic registration do not sandbox native code or authenticate its publisher. *(Browser-side WASM/JS pipelines in `studio` run inside a browser Web Worker for thread/DOM execution isolation—not as a security sandbox—and rely on static AST admission checks plus maintainer code review rather than native DSO trust semantics.)*
 
 Use the existing trust categories:
 - **Official:** released from a project-controlled repository/channel; provenance, not independent security certification.
@@ -116,7 +116,7 @@ Studio (`lmflow-ai/studio`) remains an independent developer product. Runtime (`
 
 Cross-repository boundaries for Studio:
 - **Local companion protocol (`studio` ↔ `lmflow studio`):** browser-to-CLI pairing (HTTP/SSE job submission, kernel discovery, Chrome Trace retrieval) is an explicit versioned contract and must negotiate capabilities/versions via its health/metadata endpoint rather than relying on undocumented assumptions.
-- **Browser-side WASM & lazy JS kernels:** Studio's WebAssembly builds and per-pipeline `kernels.mjs` modules run inside browser Web Workers under browser sandbox constraints and remain isolated from Core's native ABI contract.
+- **Browser-side WASM & lazy JS kernels:** Studio's WebAssembly builds and per-pipeline `kernels.mjs` modules execute in a browser Web Worker for off-main-thread and DOM isolation (not a security boundary for arbitrary untrusted JS). Contributions are gated by CI static AST admission checks (without executing PR JS) plus maintainer review, and remain isolated from Core's native ABI contract.
 
 ## 9. Cross-repository change control
 
