@@ -6,14 +6,14 @@ Security fixes are backported to the current release line and active development
 
 | Component | Supported Versions |
 | --- | --- |
-| `lmflow` (Core engine, CLI, C/C++/Python/Android/Apple SDKs) | Latest `v0.9.x` release & `main` |
-| Official Plugin ABI v3 plugins (`lmflow-onnx`, `lmflow-ncnn`, `lmflow-whisper`, `lmflow-llama`, `lmflow-tts`) | Latest release & `main` |
+| `lamflow` (Core engine, CLI, C/C++/Python/Android/Apple SDKs) | Latest release & `main` |
+| Official Plugin ABI v3 plugins (`lamflow-onnx`, `lamflow-ncnn`, `lamflow-whisper`, `lamflow-llama`, `lamflow-tts`) | Latest release & `main` |
 
 ## Reporting a Vulnerability
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-1. **Preferred:** Report privately via GitHub Security Advisories on the affected repository (for the core engine: <https://github.com/lmflow-ai/lmflow/security/advisories/new>).
+1. **Preferred:** Report privately via GitHub Security Advisories on the affected repository (for the core engine: <https://github.com/lamflow/lamflow/security/advisories/new>).
 2. **Alternative:** Send an encrypted or plain report to **rui.mou@foxmail.com** with `[SECURITY]` in the subject line.
 
 Please include:
@@ -30,5 +30,5 @@ Please include:
 ## Security Boundaries & Hardening
 
 - **FFI & memory safety:** The Rust core and C ABI v6 boundary are continuously tested under ASan, UBSan, TSan, and Miri, alongside malformed YAML and FFmpeg fuzz corpora.
-- **Native plugins:** Out-of-tree plugins run in-process as native shared libraries; only load plugins from trusted sources and verify SHA-256 digests (automatically checked by `lmflow plugin install`).
+- **Native plugins:** Out-of-tree plugins run in-process as native shared libraries; only load plugins from trusted sources and verify SHA-256 digests (automatically checked by `lamflow plugin install`).
 - **Live web inspector (`--ui` / `--ui-control`):** Binds to localhost by default; `--ui-control` is strictly opt-in and should not be exposed unauthenticated on untrusted networks.

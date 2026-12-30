@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: LMFlow Documentation Portal
-    url: https://lmflow-ai.github.io/lmflow/
+  - name: LamFlow Documentation Portal
+    url: https://lamflow.github.io/lamflow/
     about: Browse architecture docs, C++/Rust/Python guides, and installation instructions.
+  - name: LamFlow Studio (Browser Workbench)
+    url: https://lamflow.github.io/studio/
+    about: Try 14 local-first WASM/WebGPU pipelines and inspect DAGs directly in the browser.
   - name: Security Advisories
-    url: https://github.com/lmflow-ai/lmflow/security/advisories/new
+    url: https://github.com/lamflow/lamflow/security/advisories/new
     about: Report security vulnerabilities privately instead of opening a public issue.

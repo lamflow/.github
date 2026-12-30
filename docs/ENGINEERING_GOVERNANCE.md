@@ -1,16 +1,16 @@
-# LMFlow Organization Engineering Governance
+# LamFlow Organization Engineering Governance
 
-**Status:** Engineering policy v1  
-**Scope:** All repositories in the `lmflow-ai` organization  
+**Status:** Engineering policy v1
+**Scope:** All repositories in the `lamflow` organization
 **Last reviewed:** 2026-12-27
 
 This policy governs cross-repository engineering, compatibility, releases, and qualification. It complements existing ADRs, repository documentation, and implementation issues; it does not replace them.
 
 ## 1. Repository and product boundaries
 
-- **Runtime:** `lmflow` owns the Rust runtime, Core, public interfaces, CLI, and in-repository built-in plugins.
-- **Plugin ecosystem:** independent repositories (`lmflow-onnx`, `lmflow-whisper`, `lmflow-ncnn`, `lmflow-llama`, `lmflow-tts`) own optional integrations and heavy inference backends, integrating through the published Plugin ABI and SDK.
-- **Developer experience and SDKs:** `studio`, `lmflow-plugin-template`, `lmflow-apple`, and platform/language SDKs own their respective experiences.
+- **Runtime:** `lamflow` owns the Rust runtime, Core, public interfaces, CLI, and in-repository built-in plugins.
+- **Plugin ecosystem:** independent repositories (`lamflow-onnx`, `lamflow-whisper`, `lamflow-ncnn`, `lamflow-llama`, `lamflow-tts`) own optional integrations and heavy inference backends, integrating through the published Plugin ABI and SDK.
+- **Developer experience and SDKs:** `studio`, `lamflow-plugin-template`, `lamflow-apple`, and platform/language SDKs own their respective experiences.
 - **Distribution:** package repositories (`homebrew-tap`) and release workflows distribute versioned artifacts without taking ownership of Runtime internals.
 
 Repository boundaries are intentional. Do not split or merge repositories solely for symmetry. Built-in plugins may remain in the Runtime monorepo; independently released plugins remain independently buildable and distributable.
@@ -22,7 +22,7 @@ The current public native plugin contract is **Core ABI v6** and **Plugin ABI v3
 - Preserve the documented additive-only compatibility commitment for applicable release lines.
 - Do not change existing struct layouts, enum discriminants, vtable slots, exported signatures, ownership rules, or lifecycle semantics without an explicit ABI/versioning decision.
 - Additive host API growth must follow the documented size/version negotiation rules. Consumers must check structure sizes before accessing appended fields.
-- ABI compatibility is necessary but not sufficient for Runtime compatibility: a plugin may require host capabilities introduced after the ABI itself (e.g., live options control plane hooks, streaming continuation, or `LMFlowGpuBuffer`).
+- ABI compatibility is necessary but not sufficient for Runtime compatibility: a plugin may require host capabilities introduced after the ABI itself (e.g., live options control plane hooks, streaming continuation, or `LamFlowGpuBuffer`).
 - Any proposed ABI break requires dedicated design review, migration plan, compatibility tests, and release-note treatment. This policy does not authorize an ABI change.
 
 ## 3. Plugin compatibility contract
@@ -44,8 +44,8 @@ Distinguish **declared**, **built**, and **runtime-tested** support. A documenta
 
 Enforce compatibility cleanly across both distribution and runtime paths without breaking single-DSO loading:
 
-- **Install / package / CI time (`plugin.yaml`):** `lmflow plugin install`, `lmflow plugin verify`, and plugin CI enforce `min_runtime`, ABI versions, required host features, target platforms, and dependency metadata declared in `plugin.yaml`.
-- **Load / runtime time (`lmflow_load_plugin` / `lmflow_verify_plugin`):** direct shared-library loading (`<exe-dir>/kernels/`, `LMFLOW_KERNEL_PATH`, `lmflow.load_plugin(path)`) must not require a sidecar `plugin.yaml` on disk. Instead, native plugins that require post-base host capabilities declare them via an additive, optional C ABI probe (or struct-size negotiation) so the loader rejects incompatible binaries before registration or any kernel callback.
+- **Install / package / CI time (`plugin.yaml`):** `lamflow plugin install`, `lamflow plugin verify`, and plugin CI enforce `min_runtime`, ABI versions, required host features, target platforms, and dependency metadata declared in `plugin.yaml`.
+- **Load / runtime time (`lamflow_load_plugin` / `lamflow_verify_plugin`):** direct shared-library loading (`<exe-dir>/kernels/`, `LAMFLOW_KERNEL_PATH`, `lamflow.load_plugin(path)`) must not require a sidecar `plugin.yaml` on disk. Instead, native plugins that require post-base host capabilities declare them via an additive, optional C ABI probe (or struct-size negotiation) so the loader rejects incompatible binaries before registration or any kernel callback.
 
 A minimum Runtime version is a useful conservative constraint; feature checks are more precise when capabilities can be queried directly.
 
@@ -81,7 +81,7 @@ Classify gates as:
 - **Conditional:** must pass for each platform/backend claimed as supported.
 - **Informational:** recorded but not a release blocker.
 
-Roll out cross-repository gates incrementally so release velocity is not stalled by flaky downstream runners: start with published SDK external-consumer verification plus one flagship out-of-tree plugin (`lmflow-onnx`) as **Required**, and onboard remaining official plugins, `lmflow-apple`, and `homebrew-tap` as **Informational** before graduating stable jobs to **Required**.
+Roll out cross-repository gates incrementally so release velocity is not stalled by flaky downstream runners: start with published SDK external-consumer verification plus one flagship out-of-tree plugin (`lamflow-onnx`) as **Required**, and onboard remaining official plugins, `lamflow-apple`, and `homebrew-tap` as **Informational** before graduating stable jobs to **Required**.
 
 Do not infer cross-repository compatibility from independent green CI badges. A skipped test is not a pass; cross-compilation is not physical-device qualification.
 
@@ -96,7 +96,7 @@ Use the existing trust categories:
 
 For production artifacts, retain immutable source tag/commit, checksum, release URL, SDK/toolchain provenance, and available signature/build-attestation evidence. Do not claim signature enforcement unless a consumer verifies the signature and trust chain.
 
-Keep plugin installation paths and parent directories under trusted administrative control. Treat environment-based search paths as security-sensitive configuration. This policy complements the existing plugin trust policy in `lmflow/docs/kernel-plugins.md`.
+Keep plugin installation paths and parent directories under trusted administrative control. Treat environment-based search paths as security-sensitive configuration. This policy complements the existing plugin trust policy in `lamflow/docs/kernel-plugins.md`.
 
 ## 7. Platform qualification levels
 
@@ -112,10 +112,10 @@ Never describe L1/L2 evidence as physical-device qualification. Record device mo
 
 ## 8. Studio and Runtime separation
 
-Studio (`lmflow-ai/studio`) remains an independent developer product. Runtime (`lmflow-ai/lmflow`) owns deterministic execution and public runtime contracts. Studio may consume Runtime capabilities and produce portable graphs/configuration, but Studio-specific UI, browser, and collaboration concerns must not become Core dependencies.
+Studio (`lamflow/studio`) remains an independent developer product. Runtime (`lamflow/lamflow`) owns deterministic execution and public runtime contracts. Studio may consume Runtime capabilities and produce portable graphs/configuration, but Studio-specific UI, browser, and collaboration concerns must not become Core dependencies.
 
 Cross-repository boundaries for Studio:
-- **Local companion protocol (`studio` ↔ `lmflow studio`):** browser-to-CLI pairing (HTTP/SSE job submission, kernel discovery, Chrome Trace retrieval) is an explicit versioned contract and must negotiate capabilities/versions via its health/metadata endpoint rather than relying on undocumented assumptions.
+- **Local companion protocol (`studio` ↔ `lamflow studio`):** browser-to-CLI pairing (HTTP/SSE job submission, kernel discovery, Chrome Trace retrieval) is an explicit versioned contract and must negotiate capabilities/versions via its health/metadata endpoint rather than relying on undocumented assumptions.
 - **Browser-side WASM & lazy JS kernels:** Studio's WebAssembly builds and per-pipeline `kernels.mjs` modules execute in a browser Web Worker for off-main-thread and DOM isolation (not a security boundary for arbitrary untrusted JS). Contributions are gated by CI static AST admission checks (without executing PR JS) plus maintainer review, and remain isolated from Core's native ABI contract.
 
 ## 9. Cross-repository change control
@@ -134,12 +134,12 @@ A repository-local implementation may merge independently only when it does not 
 
 ### Phase 1 — Compatibility contract
 - Formalize the existing `plugin.yaml` schema for ABI, minimum Runtime, required/optional features, platforms, and SDK provenance.
-- Enforce package-level compatibility in `lmflow plugin install` / `verify`, and add an additive optional C capability probe in the runtime loader so single-DSO loading enforces required host features before registration.
+- Enforce package-level compatibility in `lamflow plugin install` / `verify`, and add an additive optional C capability probe in the runtime loader so single-DSO loading enforces required host features before registration.
 - Add minimum released-SDK and Runtime regression coverage to the plugin template and official plugin CI.
 
 ### Phase 2 — Release integration
 - Define the official plugin/SDK/platform compatibility matrix.
-- Add a release-candidate workflow that runs the matrix (starting with published SDK consumer + `lmflow-onnx` as Required, and remaining official plugins / Apple SDK / Homebrew as Informational) and publishes an evidence-backed report.
+- Add a release-candidate workflow that runs the matrix (starting with published SDK consumer + `lamflow-onnx` as Required, and remaining official plugins / Apple SDK / Homebrew as Informational) and publishes an evidence-backed report.
 - Graduate stable Informational matrix jobs to Required after consecutive clean releases.
 
 ### Phase 3 — Supply-chain hardening
@@ -157,18 +157,18 @@ This policy does not:
 - move heavy inference dependencies into Core;
 - make Studio a Runtime dependency;
 - turn native plugins into sandboxed code;
-- require a sidecar `plugin.yaml` on disk for direct single-DSO `lmflow_load_plugin()` calls;
+- require a sidecar `plugin.yaml` on disk for direct single-DSO `lamflow_load_plugin()` calls;
 - promote Tier-2 hardware work into a Tier-1 release blocker without an explicit scope decision;
 - replace existing ADRs, release issues, or repository-specific implementation plans.
 
 ## 12. Existing work to reuse
 
 Avoid duplicating completed work:
-- [#528 — out-of-tree plugin template](https://github.com/lmflow-ai/lmflow/issues/528) (completed).
-- [#546 — ADR, ABI, ownership, and lifecycle guardrails](https://github.com/lmflow-ai/lmflow/issues/546) (closed; review its disposition before proposing overlapping work).
-- [#547 — architecture conformance checklist](https://github.com/lmflow-ai/lmflow/issues/547) (completed).
-- [#557 — plugin provenance and trust policy](https://github.com/lmflow-ai/lmflow/issues/557) (completed).
-- [#566 — v0.7.0 release gates](https://github.com/lmflow-ai/lmflow/issues/566) (completed).
-- [#534 — physical hardware qualification](https://github.com/lmflow-ai/lmflow/issues/534) (existing qualification tracker).
+- [#528 — out-of-tree plugin template](https://github.com/lamflow/lamflow/issues/528) (completed).
+- [#546 — ADR, ABI, ownership, and lifecycle guardrails](https://github.com/lamflow/lamflow/issues/546) (closed; review its disposition before proposing overlapping work).
+- [#547 — architecture conformance checklist](https://github.com/lamflow/lamflow/issues/547) (completed).
+- [#557 — plugin provenance and trust policy](https://github.com/lamflow/lamflow/issues/557) (completed).
+- [#566 — v0.7.0 release gates](https://github.com/lamflow/lamflow/issues/566) (completed).
+- [#534 — physical hardware qualification](https://github.com/lamflow/lamflow/issues/534) (existing qualification tracker).
 
 New implementation issues must target missing enforcement or automation, not restate these deliverables.
